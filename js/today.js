@@ -14,7 +14,7 @@ Views.heute = () => {
   const books = Store.all('books').sort((a, b) => (b.used || 0) - (a.used || 0)).slice(0, 3);
   const next = D.between(D.add(t, 1), D.add(t, 21)).filter(o => o.from > t).sort((a, b) => a.from.localeCompare(b.from)).slice(0, 3);
   return header(`${hi}${s.name ? `,<br class="ph"> ${esc(s.name)}` : ''}`, ibtn('design', 'leaf', 'Design ändern', '', 'ring onlyph'), D.long(t), 'home')
-    + `<div class="cols">
+    + syncCard() + `<div class="cols">
 <section class="c1"><div class="o1"><h2>Termine heute</h2>${ev.length ? `<div class="card">${ev.map(o => eventRow(o, t)).join('')}</div>` : `<div class="card quiet">Heute ist nichts eingetragen.</div>`}
 <button class="add" data-a="newEvent" data-day="${t}">${icon('plus', 20)}Neuer Termin</button></div>
 ${next.length ? `<div class="o3"><h2>Demnächst</h2><div class="card">${next.map(o => { const n = D.diff(t, o.from); return `<button class="row" data-a="goDay" data-day="${o.from}"><i class="dot" style="background:${s.cats.find(c => c.id === o.ev.cat)?.color ?? '#8E9A9F'}"></i><span class="rt"><b>${esc(o.ev.title)}</b><small>${D.short(o.from)}, ${n === 1 ? 'morgen' : `in ${n} Tagen`}</small></span></button>`; }).join('')}</div></div>` : ''}</section>

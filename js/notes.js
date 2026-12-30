@@ -184,7 +184,7 @@ const Pad = (() => {
   function mount() {
     if (!p || p.id !== Note.page) sel = null;
     p = structuredClone(Store.get('pages', Note.page)); p.strokes ??= []; p.imgs ??= []; cur = null; H = 0;
-    const b = Store.get('books', Note.book); if (b.last !== p.id) Store.put('books', { ...b, last: p.id });
+    const b = Store.get('books', Note.book); if (b.last !== p.id && !Note.remote) Store.put('books', { ...b, last: p.id });
     const t = $('#txt'), l = $('#live');
     t.oninput = () => { if (t.innerHTML === '<br>') t.innerHTML = ''; layout(); save(); };
     t.onpaste = e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); };
@@ -198,7 +198,7 @@ const Pad = (() => {
     ro?.disconnect(); ro = new ResizeObserver(layout); ro.observe($('#desk')); layout(); drawImgs(); document.fonts?.ready.then(layout);
   }
   addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
-  return { mount, drop, flush, redraw, undo: () => step('undo', 'redo', 'rem', 'add'), redo: () => step('redo', 'undo', 'add', 'rem') };
+  return { mount, drop, flush, busy: () => !!(timer || cur), redraw, undo: () => step('undo', 'redo', 'rem', 'add'), redo: () => step('redo', 'undo', 'add', 'rem') };
 })();
 
 const rerender = () => { const y = $('#desk')?.scrollTop ?? 0; Pad.flush(); render(); const d = $('#desk'); if (d) d.scrollTop = y; };
